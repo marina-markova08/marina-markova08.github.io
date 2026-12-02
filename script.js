@@ -31,14 +31,37 @@ const emailLoginBtn = document.getElementById("emailLoginBtn");
 const emailAuthSection = document.getElementById("emailAuthSection");
 
 // Регистрация нового пользователя
+// Регистрация нового пользователя
 emailRegisterBtn.addEventListener("click", async () => {
-  const email = emailInput.value;
-  const password = passwordInput.value;
+  const email = emailInput.value.trim();
+  const password = passwordInput.value.trim();
+  
+  // Сначала показываем статус процесса загрузки
+  userInfo.innerHTML = "<p>Регистрация...</p>";
+
+  if (!email || !password) {
+    userInfo.innerHTML = '<p style="color: red; font-weight: bold;">Пожалуйста, заполните все поля!</p>';
+    return;
+  }
+
   try {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     console.log("Пользователь зарегистрирован:", userCredential.user);
   } catch (error) {
-    console.error("Ошибка регистрации:", error.message);
+    console.error("Ошибка регистрации:", error.code);
+
+    // Определяем текст ошибки в зависимости от кода Firebase
+    let errorText = "Произошла ошибка при регистрации.";
+    if (error.code === "auth/email-already-in-use") {
+      errorText = "Этот Email уже зарегистрирован! Пожалуйста, войдите в систему.";
+    } else if (error.code === "auth/weak-password") {
+      errorText = "Пароль должен быть не менее 6 символов!";
+    } else if (error.code === "auth/invalid-email") {
+      errorText = "Неверный формат электронной почты!";
+    }
+
+    // Выводим красное сообщение об ошибке прямо в userInfo!
+    userInfo.innerHTML = `<p style="color: red; font-weight: bold;">Ошибка: ${errorText}</p>`;
   }
 });
 
