@@ -28,6 +28,7 @@ const emailInput = document.getElementById("emailInput");
 const passwordInput = document.getElementById("passwordInput");
 const emailRegisterBtn = document.getElementById("emailRegisterBtn");
 const emailLoginBtn = document.getElementById("emailLoginBtn");
+const emailAuthSection = document.getElementById("emailAuthSection");
 
 // Регистрация нового пользователя
 emailRegisterBtn.addEventListener("click", async () => {
@@ -131,25 +132,38 @@ onAuthStateChanged(auth, async (user) => {
   if (user) {
     saveUserToDatabase(user);
     
-    // Сначала проверяем/заполняем базу данных, затем выводим данные на экран!
     await seedFrogsIfEmpty();
     await loadFrogs();
     
+    // Проверка аватарки, чтобы не выводить битую картинку при входе по Email
+    const avatarHtml = user.photoURL 
+      ? `<img src="${user.photoURL}" width="100" style="border-radius: 50%;">` 
+      : '';
+
     userInfo.innerHTML = `
       <h3>Добро пожаловать, ${user.displayName || "Пользователь"}!</h3>
-      <img src="${user.photoURL}" width="100" style="border-radius: 50%;">
+      ${avatarHtml}
     `;
     
+    // СКРЫВАЕМ элементы авторизации
     loginBtn.style.display = "none";
     googleLoginBtn.style.display = "none";
+    emailAuthSection.style.display = "none"; // <-- СКРЫВАЕМ форму ввода почты!
+    
+    // ПОКАЗЫВАЕМ кнопку выхода и жаб
     logoutBtn.style.display = "inline-block";
-    maneSection.style.display = "block"; // Показываем блок с жабами
+    maneSection.style.display = "block"; 
   } else {
     userInfo.innerHTML = "<p>Вы не авторизованы.</p>";
+    
+    // ПОКАЗЫВАЕМ элементы авторизации обратно при выходе
     loginBtn.style.display = "inline-block";
     googleLoginBtn.style.display = "inline-block";
+    emailAuthSection.style.display = "block"; // <-- ПОКАЗЫВАЕМ форму ввода почты!
+    
+    // СКРЫВАЕМ кнопку выхода и жаб
     logoutBtn.style.display = "none";
-    maneSection.style.display = "none"; // Скрываем блок
+    maneSection.style.display = "none"; 
   }
 });
 
@@ -158,25 +172,3 @@ loginBtn.addEventListener("click", () => signInWithPopup(auth, githubProvider));
 googleLoginBtn.addEventListener("click", () => signInWithPopup(auth, googleProvider));
 logoutBtn.addEventListener("click", () => signOut(auth));
 
-onAuthStateChanged(auth, (user) => {
-  if (user) {
-    saveUserToDatabase(user);
-    loadFrogs(); // Загружаем жаб после входа! [1]
-    
-    userInfo.innerHTML = `
-      <h3>Добро пожаловать, ${user.displayName || "Пользователь"}!</h3>
-      <img src="${user.photoURL}" width="100" style="border-radius: 50%;">
-    `;
-    
-    loginBtn.style.display = "none";
-    googleLoginBtn.style.display = "none";
-    logoutBtn.style.display = "inline-block";
-    maneSection.style.display = "block"; // Показываем блок с жабами!
-  } else {
-    userInfo.innerHTML = "<p>Вы не авторизованы.</p>";
-    loginBtn.style.display = "inline-block";
-    googleLoginBtn.style.display = "inline-block";
-    logoutBtn.style.display = "none";
-    maneSection.style.display = "none"; // Скрываем блоки
-  }
-});
