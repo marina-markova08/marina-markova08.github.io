@@ -1,7 +1,7 @@
 // Импортируем get для чтения данных
 import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getAuth, signInWithPopup, signOut, onAuthStateChanged, GithubAuthProvider, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { getAuth, signInWithPopup, signOut, onAuthStateChanged, GithubAuthProvider, GoogleAuthProvider, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDLyUJ0GmuJJbdUwk1cPYot984AQWDzMi4",
@@ -23,6 +23,36 @@ const loginBtn = document.getElementById("loginBtn");
 const googleLoginBtn = document.getElementById("googleLoginBtn");
 const logoutBtn = document.getElementById("logoutBtn");
 const userInfo = document.getElementById("userInfo");
+
+const emailInput = document.getElementById("emailInput");
+const passwordInput = document.getElementById("passwordInput");
+const emailRegisterBtn = document.getElementById("emailRegisterBtn");
+const emailLoginBtn = document.getElementById("emailLoginBtn");
+
+// Регистрация нового пользователя
+emailRegisterBtn.addEventListener("click", async () => {
+  const email = emailInput.value;
+  const password = passwordInput.value;
+  try {
+    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    console.log("Пользователь зарегистрирован:", userCredential.user);
+  } catch (error) {
+    console.error("Ошибка регистрации:", error.message);
+  }
+});
+
+// Вход пользователя
+emailLoginBtn.addEventListener("click", async () => {
+  const email = emailInput.value;
+  const password = passwordInput.value;
+  try {
+    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    console.log("Успешный вход:", userCredential.user);
+  } catch (error) {
+    console.error("Ошибка входа:", error.message);
+  }
+});
+
 
 // Новые элементы для отображения жаб
 const maneSection = document.getElementById("maneSection");
