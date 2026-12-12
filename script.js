@@ -31,7 +31,6 @@ const emailLoginBtn = document.getElementById("emailLoginBtn");
 const emailAuthSection = document.getElementById("emailAuthSection");
 
 // Регистрация нового пользователя
-// Регистрация нового пользователя
 emailRegisterBtn.addEventListener("click", async () => {
   const email = emailInput.value.trim();
   const password = passwordInput.value.trim();
@@ -89,24 +88,26 @@ emailLoginBtn.addEventListener("click", async () => {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     console.log("Успешный вход:", userCredential.user);
   } catch (error) {
-    // Вся обработка ошибки теперь строго ВНУТРИ блока catch!
-    console.error("Ошибка входа в консоли:", error.code);
+    console.error("Ошибка авторизации:", error.code);
 
-    let errorText = "Произошла ошибка при входе...";
-
-    // Используем error.code вместо error.message!
-    if (
-      error.code === "auth/invalid-credential" || 
-      error.code === "auth/invalid-login-credentials"
-    ) {
+    // Определяем текст ошибки в зависимости от кода Firebase
+    let errorText = "Произошла ошибка..."
+    if (error.code === "auth/invalid-credential" || 
+      error.code === "auth/invalid-login-credentials") {
       errorText = "Неверный email или пароль";
+    } else if (error.code === "auth/user-not-found") {
+      errorText = "Пользователь с таким email не найден";
+    } else if (error.code === "auth/wrong-password") {
+      errorText = "Неверный пароль";
     } else if (error.code === "auth/invalid-email") {
       errorText = "Неверный формат электронной почты";
     } else if (error.code === "auth/user-disabled") {
       errorText = "Этот аккаунт был отключен";
+    } else if (error.code === "auth/weak-password") {
+      errorText = "Пароль должен содержать не менее 6 символов";
     }
 
-    // Выводим сообщение на страницу прямо здесь, внутри catch
+    // Выводим красное сообщение об ошибке прямо в userInfo!
     userInfo.innerHTML = `<p style="color: red; font-weight: bold;">Ошибка: ${errorText}</p>`;
   }
 });
