@@ -52,7 +52,8 @@ emailRegisterBtn.addEventListener("click", async () => {
 
     // Определяем текст ошибки в зависимости от кода Firebase
     let errorText = "Произошла ошибка..."
-    if (error.code === "auth/invalid-credential") {
+    if (error.code === "auth/invalid-credential" || 
+      error.code === "auth/invalid-login-credentials") {
       errorText = "Неверный email или пароль.";
     } else if (error.code === "auth/user-not-found") {
       errorText = "Пользователь с таким email не найден.";
@@ -64,7 +65,7 @@ emailRegisterBtn.addEventListener("click", async () => {
       errorText = "Этот аккаунт был отключен.";
     } else if (error.code === "auth/weak-password") {
       errorText = "Пароль должен содержать не менее 6 символов";
-    }
+    }  else if (error.code === "auth/invalid-credential")
 
     // Выводим красное сообщение об ошибке прямо в userInfo!
     userInfo.innerHTML = `<p style="color: red; font-weight: bold;">Ошибка: ${errorText}</p>`;
