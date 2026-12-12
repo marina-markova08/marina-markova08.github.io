@@ -51,13 +51,16 @@ emailRegisterBtn.addEventListener("click", async () => {
     console.error("Ошибка регистрации:", error.code);
 
     // Определяем текст ошибки в зависимости от кода Firebase
-    let errorText = "Произошла ошибка при регистрации.";
-    if (error.code === "auth/email-already-in-use") {
-      errorText = "Этот Email уже зарегистрирован! Пожалуйста, войдите в систему.";
-    } else if (error.code === "auth/weak-password") {
-      errorText = "Пароль должен быть не менее 6 символов!";
+    if (error.code === "auth/invalid-credential") {
+      errorText = "Неверный email или пароль.";
+    } else if (error.code === "auth/user-not-found") {
+      errorText = "Пользователь с таким email не найден.";
+    } else if (error.code === "auth/wrong-password") {
+      errorText = "Неверный пароль.";
     } else if (error.code === "auth/invalid-email") {
       errorText = "Неверный формат электронной почты!";
+    } else if (error.code === "auth/user-disabled") {
+      errorText = "Этот аккаунт был отключен.";
     }
 
     // Выводим красное сообщение об ошибке прямо в userInfo!
