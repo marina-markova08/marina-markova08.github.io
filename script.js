@@ -51,6 +51,7 @@ emailRegisterBtn.addEventListener("click", async () => {
     console.error("Ошибка регистрации:", error.code);
 
     // Определяем текст ошибки в зависимости от кода Firebase
+    let errorText = "Произошла ошибка..."
     if (error.code === "auth/invalid-credential") {
       errorText = "Неверный email или пароль.";
     } else if (error.code === "auth/user-not-found") {
