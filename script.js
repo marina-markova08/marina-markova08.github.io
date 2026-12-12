@@ -85,12 +85,12 @@ emailLoginBtn.addEventListener("click", async () => {
   
   // Определяем текст ошибки в зависимости от кода Firebase
     let errorText = "Произошла ошибка..."
-    if (error.code === "auth/invalid-credential" || 
-      error.code === "auth/invalid-login-credentials") {
+    if (error.message === "auth/invalid-credential" || 
+      error.message === "auth/invalid-login-credentials") {
       errorText = "Неверный email или пароль";
-    } else if (error.code === "auth/invalid-email") {
+    } else if (error.message === "auth/invalid-email") {
       errorText = "Неверный формат электронной почты";
-    } else if (error.code === "auth/user-disabled") {
+    } else if (error.message === "auth/user-disabled") {
       errorText = "Этот аккаунт был отключен";
     }
 
