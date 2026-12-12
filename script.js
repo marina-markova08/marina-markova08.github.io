@@ -54,18 +54,18 @@ emailRegisterBtn.addEventListener("click", async () => {
     let errorText = "Произошла ошибка..."
     if (error.code === "auth/invalid-credential" || 
       error.code === "auth/invalid-login-credentials") {
-      errorText = "Неверный email или пароль.";
+      errorText = "Неверный email или пароль";
     } else if (error.code === "auth/user-not-found") {
-      errorText = "Пользователь с таким email не найден.";
+      errorText = "Пользователь с таким email не найден";
     } else if (error.code === "auth/wrong-password") {
-      errorText = "Неверный пароль.";
+      errorText = "Неверный пароль";
     } else if (error.code === "auth/invalid-email") {
-      errorText = "Неверный формат электронной почты!";
+      errorText = "Неверный формат электронной почты";
     } else if (error.code === "auth/user-disabled") {
-      errorText = "Этот аккаунт был отключен.";
+      errorText = "Этот аккаунт был отключен";
     } else if (error.code === "auth/weak-password") {
       errorText = "Пароль должен содержать не менее 6 символов";
-    }  else if (error.code === "auth/invalid-credential")
+    }
 
     // Выводим красное сообщение об ошибке прямо в userInfo!
     userInfo.innerHTML = `<p style="color: red; font-weight: bold;">Ошибка: ${errorText}</p>`;
@@ -82,6 +82,20 @@ emailLoginBtn.addEventListener("click", async () => {
   } catch (error) {
     console.error("Ошибка входа:", error.message);
   }
+  
+  // Определяем текст ошибки в зависимости от кода Firebase
+    let errorText = "Произошла ошибка..."
+    if (error.code === "auth/invalid-credential" || 
+      error.code === "auth/invalid-login-credentials") {
+      errorText = "Неверный email или пароль";
+    } else if (error.code === "auth/invalid-email") {
+      errorText = "Неверный формат электронной почты";
+    } else if (error.code === "auth/user-disabled") {
+      errorText = "Этот аккаунт был отключен";
+    }
+
+    // Выводим красное сообщение об ошибке прямо в userInfo!
+    userInfo.innerHTML = `<p style="color: red; font-weight: bold;">Ошибка: ${errorText}</p>`;
 });
 
 
