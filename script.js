@@ -74,30 +74,42 @@ emailRegisterBtn.addEventListener("click", async () => {
 
 // Вход пользователя
 emailLoginBtn.addEventListener("click", async () => {
-  const email = emailInput.value;
-  const password = passwordInput.value;
+  const email = emailInput.value.trim();
+  const password = passwordInput.value.trim();
+  
+  // Показываем статус загрузки
+  userInfo.innerHTML = "<p>Выполняется вход...</p>";
+
+  if (!email || !password) {
+    userInfo.innerHTML = '<p style="color: red; font-weight: bold;">Пожалуйста, заполните все поля!</p>';
+    return;
+  }
+
   try {
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     console.log("Успешный вход:", userCredential.user);
   } catch (error) {
-    console.error("Ошибка входа:", error.message);
-  }
-  
-  // Определяем текст ошибки в зависимости от кода Firebase
-    let errorText = "Произошла ошибка..."
-    if (error.message === "auth/invalid-credential" || 
-      error.message === "auth/invalid-login-credentials") {
+    // Вся обработка ошибки теперь строго ВНУТРИ блока catch!
+    console.error("Ошибка входа в консоли:", error.code);
+
+    let errorText = "Произошла ошибка при входе...";
+
+    // Используем error.code вместо error.message!
+    if (
+      error.code === "auth/invalid-credential" || 
+      error.code === "auth/invalid-login-credentials"
+    ) {
       errorText = "Неверный email или пароль";
-    } else if (error.message === "auth/invalid-email") {
+    } else if (error.code === "auth/invalid-email") {
       errorText = "Неверный формат электронной почты";
-    } else if (error.message === "auth/user-disabled") {
+    } else if (error.code === "auth/user-disabled") {
       errorText = "Этот аккаунт был отключен";
     }
 
-    // Выводим красное сообщение об ошибке прямо в userInfo!
+    // Выводим сообщение на страницу прямо здесь, внутри catch
     userInfo.innerHTML = `<p style="color: red; font-weight: bold;">Ошибка: ${errorText}</p>`;
+  }
 });
-
 
 // Новые элементы для отображения жаб
 const maneSection = document.getElementById("maneSection");
