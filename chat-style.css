@@ -1,0 +1,57 @@
+body { 
+	background: #ddee99; 
+	display: flex; 
+	justify-content: center; 
+	align-items: center; 
+	height: 100vh; 
+	margin: 0; 
+}
+.chat { 
+	width: 380px; 
+	height: 480px; 
+	background: #ffffbb; 
+	display: flex; 
+	flex-direction: column; 
+	border-radius: 8px; 
+	box-shadow: 0 4px 10px rgba(0,0,0,0.15); 
+	overflow: hidden; 
+}
+.messages { 
+	flex: 1; 
+	padding: 15px; 
+	overflow-y: auto; 
+	border-bottom: 1px solid #ddd; 
+}
+.msg { 
+	margin-bottom: 8px; 
+	font-size: 14px; 
+}
+.sender { 
+	font-weight: bold; 
+	color: #ffbbbb; 
+}
+.input-area { 
+	display: flex; 
+	padding: 10px; 
+	background: #ffffbb; 
+}
+input { 
+	padding: 8px;
+	border: 1px solid #ddd; 
+	border-radius: 4px;
+	outline: none; 
+}
+#username {
+	width: 80px; 
+	margin-right: 5px; 
+}
+#msgInput { flex: 1; }
+button {
+	padding: 8px 12px; 
+	background: #ffbbbb; 
+	color: #881144;
+	border: none;
+	border-radius: 4px;
+	margin-left: 5px;
+	cursor: pointer; 
+}
