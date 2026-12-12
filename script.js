@@ -64,6 +64,8 @@ emailRegisterBtn.addEventListener("click", async () => {
       errorText = "Этот аккаунт был отключен";
     } else if (error.code === "auth/weak-password") {
       errorText = "Пароль должен содержать не менее 6 символов";
+    } else if (error.code === "auth/email-already-in-use") {
+      errorText = "Этот Email уже используется";
     }
 
     // Выводим красное сообщение об ошибке прямо в userInfo!
