@@ -61,6 +61,8 @@ emailRegisterBtn.addEventListener("click", async () => {
       errorText = "Неверный формат электронной почты!";
     } else if (error.code === "auth/user-disabled") {
       errorText = "Этот аккаунт был отключен.";
+    } else if (error.code === "auth/weak-password") {
+      errorText = "Пароль должен содержать не менее 6 символов";
     }
 
     // Выводим красное сообщение об ошибке прямо в userInfo!
