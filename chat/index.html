@@ -1,0 +1,74 @@
+<div id="chat-container">
+  <div id="messages" style="height: 300px; overflow-y: auto; border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
+    <!-- Сюда будут прилетать сообщения в реальном времени -->
+  </div>
+  <input type="text" id="username" placeholder="Гость" style="width: 20%; padding: 5px;">
+  <input type="text" id="msgInput" placeholder="Сообщение..." style="width: 60%; padding: 5px;">
+  <button id="sendBtn" style="padding: 5px 15px;">Отправить</button>
+</div> 
+<script type="module">
+  import { initializeApp } from "firebase/app";
+import { getDatabase, ref, push, set, onValue, serverTimestamp } from "firebase/database";
+
+// Ваша конфигурация (добавьте apiKey, authDomain и т.д. из консоли Firebase)
+const firebaseConfig = {
+  databaseURL: "https://jaba-01-default-rtdb.firebaseio.com",
+  projectId: "jaba-01",
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const messagesRef = ref(db, 'messages');
+
+const messagesDiv = document.getElementById("messages");
+const usernameInput = document.getElementById("username");
+const msgInput = document.getElementById("msgInput");
+const sendBtn = document.getElementById("sendBtn");
+
+// 1. Слушаем сообщения в реальном времени
+onValue(messagesRef, (snapshot) => {
+  messagesDiv.innerHTML = "";
+  if (snapshot.exists()) {
+    const data = snapshot.val();
+    // Превращаем объект сообщений в массив и сортируем (если нужно)
+    Object.values(data).forEach(msg => {
+      const msgElement = document.createElement("div");
+      msgElement.className = "msg";
+      msgElement.style.margin = "5px 0";
+      msgElement.innerHTML = `<strong>${msg.sender}:</strong> ${msg.text}`;
+      messagesDiv.appendChild(msgElement);
+    });
+    // Автоматический скролл вниз при получении новых сообщений
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  } else {
+    messagesDiv.innerHTML = "<div style='color: gray;'>Сообщений пока нет. Будьте первым!</div>";
+  }
+});
+
+// 2. Отправка нового сообщения в базу данных
+async function sendMessage() {
+  const text = msgInput.value.trim();
+  const sender = usernameInput.value.trim() || "Гость";
+  
+  if (text) {
+    msgInput.value = ""; // Очищаем поле ввода
+    try {
+      // push() создает уникальный ID для каждого сообщения в списке 'messages'
+      const newMessageRef = push(messagesRef);
+      await set(newMessageRef, {
+        text: text,
+        sender: sender,
+        createdAt: serverTimestamp() // Время создания на сервере
+      });
+    } catch (error) {
+      console.error("Ошибка при отправке сообщения:", error);
+    }
+  }
+}
+
+// Слушатели событий
+sendBtn.addEventListener("click", sendMessage);
+msgInput.addEventListener("keypress", (e) => { 
+  if (e.key === "Enter") sendMessage(); 
+});
+</script>
