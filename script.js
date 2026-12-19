@@ -2,7 +2,7 @@
 import { getDatabase, ref, set, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getAuth, signInWithPopup, signOut, onAuthStateChanged, GithubAuthProvider, GoogleAuthProvider, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-
+import { getMessaging, getToken, onMessage, isSupported } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-messaging.js";
 const firebaseConfig = {
   apiKey: "AIzaSyDLyUJ0GmuJJbdUwk1cPYot984AQWDzMi4",
   authDomain: "jaba-01.firebaseapp.com",
@@ -16,6 +16,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
+let messaging = null;
 const googleProvider = new GoogleAuthProvider();
 const githubProvider = new GithubAuthProvider();
 
@@ -186,6 +187,38 @@ async function loadFrogs() {
   }
 }
 
+async function setupNotifications() {
+  // 1. Проверяем, поддерживаются ли пуши в данном браузере/режиме
+  if (!(await isSupported())) {
+    console.warn("Уведомления не поддерживаются в этом браузере или режиме (например, Инкогнито).");
+    return; // Просто выходим из функции без ошибок в консоли
+  }
+
+  // 2. Инициализируем messaging только если всё поддерживается
+  messaging = getMessaging(app);
+
+  try {
+    const registration = await navigator.serviceWorker.register("/worker.js");
+    console.log("Service Worker успешно зарегистрирован:", registration);
+
+    const permission = await Notification.requestPermission();
+    if (permission === "granted") {
+      const token = await getToken(messaging, {
+        vapidKey: "BC39fRRZYE-4FZVD4XXqJhqjTwpPf7UOHSt12_fD_bCF8d3s5KnfMSMp3gpeckd0ER_YXzpKBmTTk1rHaE1QIyk",
+        serviceWorkerRegistration: registration
+      });
+      console.log("FCM Токен получен:", token);
+
+      if (auth.currentUser) {
+        const tokenRef = ref(db, `users/${auth.currentUser.uid}/fcmToken`);
+        await set(tokenRef, token);
+      }
+    }
+  } catch (error) {
+    console.error("Ошибка настройки пуш-уведомлений:", error);
+  }
+}
+
 // 3. Обновленный обработчик изменения состояния авторизации
 onAuthStateChanged(auth, async (user) => {
   if (user) {
@@ -193,6 +226,7 @@ onAuthStateChanged(auth, async (user) => {
     
     await seedFrogsIfEmpty();
     await loadFrogs();
+    await setupNotifications();
     
     // Проверка аватарки, чтобы не выводить битую картинку при входе по Email
     const avatarHtml = user.photoURL 
@@ -230,4 +264,3 @@ onAuthStateChanged(auth, async (user) => {
 loginBtn.addEventListener("click", () => signInWithPopup(auth, githubProvider));
 googleLoginBtn.addEventListener("click", () => signInWithPopup(auth, googleProvider));
 logoutBtn.addEventListener("click", () => signOut(auth));
-
