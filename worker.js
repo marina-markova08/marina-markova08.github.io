@@ -28,5 +28,5 @@ messaging.onBackgroundMessage((payload) => {
     icon: "/icon.png" // Ваша кастомная иконка
   };
 
-  self.registration.showNotification(notificationTitle, notificationOptions);
+  //self.registration.showNotification(notificationTitle, notificationOptions);
 });
